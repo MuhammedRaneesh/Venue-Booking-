@@ -22,6 +22,7 @@ import {
 } from "../schemas/ownerOnboarding.schema";
 import { useOwnerOnboardingMutation } from "../hooks/useOwnerOnboarding";
 import { RejectionNoticeBanner } from "./ApplicationStatusCards";
+import { toast } from "sonner";
 
 interface OwnerOnboardingFormProps {
   user: User;
@@ -85,10 +86,17 @@ export function OwnerOnboardingForm({ user, rejected }: OwnerOnboardingFormProps
         pincode: data.pincode,
         gstNumber: data.gstNumber ? data.gstNumber.trim() : undefined,
       });
+      toast.success("Application submitted!", {
+        description: "Your host application has been sent for review.",
+      });
     } catch (err: any) {
-      setServerError(
-        err?.message || "Something went wrong submitting your application. Please try again."
-      );
+      const msg =
+        err?.message ||
+        "Something went wrong submitting your application. Please try again.";
+      setServerError(msg);
+      toast.error("Submission failed", {
+        description: msg,
+      });
     }
   };
 

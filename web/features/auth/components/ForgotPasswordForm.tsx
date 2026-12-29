@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, ArrowLeft, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import gsap from "gsap";
+import { toast } from "sonner";
 import { useForgotPasswordMutation } from "../hooks/useLogin";
 import { forgotPasswordSchema, ForgotPasswordSchemaInput } from "../schemas/forgot-password.schema";
 
@@ -66,6 +67,9 @@ export function ForgotPasswordForm({ initialEmail = "", onBack }: ForgotPassword
         onSuccess: () => {
           setIsNavigating(true);
           const targetUrl = `/verify-forgot-otp?email=${encodeURIComponent(data.email)}`;
+          toast.success("Reset code sent", {
+            description: "Check your email for the verification code.",
+          });
 
           if (containerRef.current) {
             gsap.to(containerRef.current, {
@@ -80,7 +84,11 @@ export function ForgotPasswordForm({ initialEmail = "", onBack }: ForgotPassword
           router.push(targetUrl);
         },
         onError: (err) => {
-          setApiError(err.message || "Failed to send reset code. Please try again.");
+          const msg = err.message || "Failed to send reset code. Please try again.";
+          setApiError(msg);
+          toast.error("Request failed", {
+            description: msg,
+          });
         },
       }
     );

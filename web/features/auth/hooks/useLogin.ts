@@ -1,4 +1,4 @@
-import { useMutation, UseMutationOptions } from "@tanstack/react-query";
+import { useMutation, useQueryClient, UseMutationOptions } from "@tanstack/react-query";
 import { authService } from "../services/auth.service";
 import {
   LoginPayload,
@@ -11,13 +11,28 @@ import {
   ResetPasswordResponse,
 } from "../types/auth.types";
 import { ApiError } from "@/lib/api";
+import { USER_QUERY_KEY } from "./useAuth";
 
 export const useLoginMutation = (
   options?: UseMutationOptions<LoginResponse, ApiError, LoginPayload>
 ) => {
+  const queryClient = useQueryClient();
+
   return useMutation<LoginResponse, ApiError, LoginPayload>({
     mutationFn: (payload: LoginPayload) => authService.login(payload),
     ...options,
+    onSuccess: (...args) => {
+      const data = args[0];
+      if (data?.user) {
+        queryClient.setQueryData(USER_QUERY_KEY, {
+          success: true,
+          user: data.user,
+        });
+      }
+      if (options?.onSuccess) {
+        options.onSuccess(...args);
+      }
+    },
   });
 };
 

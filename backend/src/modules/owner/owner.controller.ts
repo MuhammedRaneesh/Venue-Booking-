@@ -2,17 +2,13 @@ import { Request, Response } from "express"
 import {
     ownerOnboarding,
     getOwnerProfile,
-    getDashboard,
-    getDashboardChart,
     getOwnerBooking,
     updateBookingStatus,
     getVenueOwner,
-} from "./owner.service.js"
-import {
     getOwnerDashboardSummary,
     getOwnerRevenueSeries,
     getOwnerBreakdown,
-} from "./owner.dashboard.service.js"
+} from "./owner.service.js"
 import { catchAsync } from "../../utils/catchAsync.js"
 import { AppError } from "../../utils/AppError.js"
 
@@ -36,22 +32,6 @@ export const getOwnerProfileHandler = catchAsync(async (req: Request, res: Respo
         success: true,
         data: result,
     })
-})
-
-export const getDashboardHandler = catchAsync(async (req: Request, res: Response) => {
-    const owner = req.user?._id as string
-    const result = await getDashboard(owner)
-    res.status(200).json({
-        success: true,
-        ...result,
-    })
-})
-
-export const getDashboardChartHandler = catchAsync(async (req: Request, res: Response) => {
-    const ownerId = req.user?._id!
-    const { period } = req.validatedQuery
-    const data = await getDashboardChart(ownerId, period)
-    res.status(200).json({ success: true, data })
 })
 
 export const ownerGetBookingHandler = catchAsync(async (req: Request, res: Response) => {

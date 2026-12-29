@@ -20,10 +20,6 @@ export const cancellationReasonSchema = z.object({
     cancellationReason: z.string().trim()
 })
 
-export const getDashboardChartSchema = z.object({
-    period: z.enum(["month", "year", "all"]).optional().default("month"),
-});
-
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid venueId")
 
 export const dashboardSummaryQuerySchema = z.object({

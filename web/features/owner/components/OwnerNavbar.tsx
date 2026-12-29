@@ -6,17 +6,17 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Menu,
   Bell,
-  Eye,
-  Plus,
+  Home,
   ChevronDown,
   LogOut,
   Settings,
   Store,
-  Sparkles,
 } from "lucide-react";
+import { toast } from "sonner";
 import { useCurrentUser, useLogoutMutation } from "@/features/auth/hooks/useAuth";
 import { useUnreadCount } from "@/features/notifications/hooks/useUnreadCount";
 import { useOwnerDashboardSummary } from "../Dashbored/hooks/useOwnerDashboard";
+import { LogoutModal } from "./LogoutModal";
 
 interface OwnerNavbarProps {
   onOpenMobileSidebar: () => void;
@@ -51,6 +51,7 @@ export function OwnerNavbar({ onOpenMobileSidebar }: OwnerNavbarProps) {
   const router = useRouter();
 
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const { data: authData } = useCurrentUser();
@@ -78,9 +79,7 @@ export function OwnerNavbar({ onOpenMobileSidebar }: OwnerNavbarProps) {
   const pageMeta = getPageMeta(pathname);
   const subtitle =
     pathname === "/owner"
-      ? pendingCount > 0
-        ? `${pendingCount} booking ${pendingCount === 1 ? "request needs" : "requests need"} your response`
-        : "Here's how your venue is doing"
+      ? "Here's how your venues are doing"
       : pageMeta.subtitle;
 
   // Close the dropdown on route change
@@ -106,13 +105,19 @@ export function OwnerNavbar({ onOpenMobileSidebar }: OwnerNavbarProps) {
     };
   }, []);
 
-  const handleLogout = async () => {
+  const handleConfirmLogout = async () => {
     try {
       await logoutMutation.mutateAsync();
-    } catch {
-      // ignored
-    } finally {
+      toast.success("Signed out", {
+        description: "You have been signed out of the Host Console.",
+      });
       router.push("/login");
+    } catch (err: any) {
+      toast.error("Logout failed", {
+        description: err?.message || "Something went wrong while signing out.",
+      });
+    } finally {
+      setIsLogoutOpen(false);
     }
   };
 
@@ -120,7 +125,7 @@ export function OwnerNavbar({ onOpenMobileSidebar }: OwnerNavbarProps) {
     "flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#F6EFEA] hover:text-[#1E1B18] transition-colors";
 
   return (
-    <header className="sticky top-0 z-20 h-16 w-full border-b border-[#EFECE8] bg-white px-4 sm:px-6 lg:px-8 select-none">
+    <header className="sticky top-0 z-20 h-16 w-full border-b border-[#ECE7E0] bg-white px-4 sm:px-6 lg:px-8 select-none">
       <div className="flex h-full items-center justify-between gap-4">
         {/* Left: mobile menu + title block */}
         <div className="flex items-center gap-3 min-w-0">
@@ -147,16 +152,13 @@ export function OwnerNavbar({ onOpenMobileSidebar }: OwnerNavbarProps) {
 
         {/* Right: actions */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
- 
-
-          {/* Add venue */}
+          {/* Back to landing page */}
           <Link
-            href="/onboarding/application"
-            className={`${CONTROL} inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 rounded-full bg-coral-500 hover:bg-coral-600 active:bg-coral-600 text-white text-[13px] font-semibold shadow-xs transition-all duration-150 active:scale-[0.98]`}
-            aria-label="Add venue"
+            href="/"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#E8E2DC] bg-[#FAF8F5] px-3 sm:px-3.5 text-[12.5px] font-medium text-[#3A3631] transition-colors hover:border-[#D9D2C8] hover:bg-white hover:text-[#1D1B19] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8372D]/30"
           >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">Add venue</span>
+            <Home className="w-3.5 h-3.5 text-[#C8372D]" />
+            <span className="hidden sm:inline">Back to site</span>
           </Link>
 
           {/* Notifications */}
@@ -169,13 +171,13 @@ export function OwnerNavbar({ onOpenMobileSidebar }: OwnerNavbarProps) {
           >
             <Bell className="w-5 h-5" />
             {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-coral-500 text-white text-[10px] font-bold leading-[17px] text-center ring-2 ring-white">
+              <span className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#C8372D] text-white text-[10px] font-bold leading-[17px] text-center ring-2 ring-white">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
           </Link>
 
-          <div className="h-6 w-px bg-[#EFECE8] hidden sm:block" />
+          <div className="h-6 w-px bg-[#ECE7E0] hidden sm:block" />
 
           {/* Profile dropdown */}
           <div className="relative" ref={dropdownRef}>
@@ -235,9 +237,9 @@ export function OwnerNavbar({ onOpenMobileSidebar }: OwnerNavbarProps) {
                     <Settings className="w-4 h-4 text-[#7A7169]" />
                     <span>Profile & Settings</span>
                   </Link>
-                  <Link href="/venues" role="menuitem" className={menuItem}>
-                    <Eye className="w-4 h-4 text-[#7A7169]" />
-                    <span>Switch to Guest View</span>
+                  <Link href="/" role="menuitem" className={menuItem}>
+                    <Home className="w-4 h-4 text-[#7A7169]" />
+                    <span>Back to site</span>
                   </Link>
                 </div>
 
@@ -246,17 +248,28 @@ export function OwnerNavbar({ onOpenMobileSidebar }: OwnerNavbarProps) {
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={handleLogout}
-                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-coral-700 hover:bg-coral-50 transition-colors"
+                  onClick={() => {
+                    setProfileDropdownOpen(false);
+                    setIsLogoutOpen(true);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-[#C8372D] hover:bg-[#FDEDEA] transition-colors cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
-                  <span>Log out</span>
+                  <span>Sign out</span>
                 </button>
               </div>
             )}
           </div>
         </div>
       </div>
+
+      <LogoutModal
+        isOpen={isLogoutOpen}
+        onClose={() => setIsLogoutOpen(false)}
+        onConfirm={handleConfirmLogout}
+        isLoading={logoutMutation.isPending}
+        userEmail={user?.email}
+      />
     </header>
   );
 }

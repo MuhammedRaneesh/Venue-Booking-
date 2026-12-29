@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import gsap from "gsap";
+import { toast } from "sonner";
 import { useVerifyOtpMutation, useResendOtpMutation } from "../hooks/useRegister";
 import { otpSchema } from "../schemas/otp.schema";
 
@@ -160,6 +161,9 @@ export function VerifyOtpForm({ email, onBack, onSuccess }: VerifyOtpFormProps) 
       {
         onSuccess: () => {
           setIsSuccess(true);
+          toast.success("Account verified!", {
+            description: "Welcome to Venuo.",
+          });
           if (onSuccess) {
             onSuccess();
           } else {
@@ -169,7 +173,11 @@ export function VerifyOtpForm({ email, onBack, onSuccess }: VerifyOtpFormProps) 
           }
         },
         onError: (err) => {
-          setError(err.message || "Invalid or expired OTP code.");
+          const msg = err.message || "Invalid or expired OTP code.";
+          setError(msg);
+          toast.error("Verification failed", {
+            description: msg,
+          });
         },
       }
     );
@@ -186,10 +194,18 @@ export function VerifyOtpForm({ email, onBack, onSuccess }: VerifyOtpFormProps) 
       {
         onSuccess: (data) => {
           setResendCooldown(60);
-          setResendMessage(data.result?.message || "New verification code sent!");
+          const msg = data.result?.message || "New verification code sent!";
+          setResendMessage(msg);
+          toast.success("Code resent!", {
+            description: msg,
+          });
         },
         onError: (err) => {
-          setError(err.message || "Failed to resend code. Please try again.");
+          const msg = err.message || "Failed to resend code. Please try again.";
+          setError(msg);
+          toast.error("Resend failed", {
+            description: msg,
+          });
         },
       }
     );

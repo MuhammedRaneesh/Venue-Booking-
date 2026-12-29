@@ -10,15 +10,15 @@ const router = express.Router();
 
 
 
-router.get("/venues" , protect , authorize(["venue_owner"]), validateRequest( getVenueSchema ,  "query") , getVenueOwnerHandler )
+// Owner routes (owner venue listing is served at GET /api/owner/venues)
+router.get("/owner/venues" , protect , authorize(["venue_owner"]), validateRequest( getVenueSchema ,  "query") , getVenueOwnerHandler )
 router.post("/owner/venue" , protect , authorize(["venue_owner"]) , uploadVenueImages.array("photos") , createVenueHandler )
 router.get("/owner/venue/:id" , protect , authorize(["venue_owner"]) , ownerVenueHandler)
 router.put("/owner/venue/:id" , protect ,authorize(["venue_owner"]) ,uploadVenueImages.array("photos"), updateVenueHandler)
 router.delete("/owner/venue/:id" , protect , authorize(["venue_owner"]) ,  ownerVenueDeleteHandler )
 
 
-//public
-
+// Public venue discovery routes
 router.get("/venues" , validateRequest(venueQuerySchema , "query") , getAllVenueHandler)
 router.get("/venues/:id" , getVenueByIdHandler)
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { OwnerLayout } from "@/features/owner/components/OwnerLayout";
+import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
 
 export const metadata: Metadata = {
   title: "Host Dashboard — Venuo",
@@ -11,5 +12,9 @@ export default function OwnerRootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <OwnerLayout>{children}</OwnerLayout>;
+  return (
+    <ProtectedRoute allowedRoles={["venue_owner"]} checkOwnerApproval={true}>
+      <OwnerLayout>{children}</OwnerLayout>
+    </ProtectedRoute>
+  );
 }

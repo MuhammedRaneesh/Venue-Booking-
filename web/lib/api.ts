@@ -1,4 +1,5 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+import { isProtectedPath } from "./routes";
 
 export interface ApiErrorResponse {
   success?: boolean;
@@ -25,10 +26,14 @@ export class ApiError extends Error {
   }
 }
 
+// In the browser, use relative "/api" so requests flow through Next.js proxy rewrite,
+// converting backend cross-site cookies into first-party cookies for the frontend domain.
 const baseURL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  process.env.NEXT_PUBLIC_BACKEND_URL ||
-  "http://localhost:7000/api";
+  typeof window !== "undefined"
+    ? "/api"
+    : process.env.NEXT_PUBLIC_API_URL ||
+      process.env.BACKEND_URL ||
+      "http://localhost:7000/api";
 
 export const apiClient = axios.create({
   baseURL,
@@ -65,7 +70,7 @@ apiClient.interceptors.request.use(
   }
 );
 
-// Response interceptor
+// Response interceptor: silent refresh on 401 with concurrency queuing
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError<ApiErrorResponse>) => {
@@ -88,7 +93,13 @@ apiClient.interceptors.response.use(
     const isAuthRoute =
       requestUrl.includes("/auth/login") ||
       requestUrl.includes("/auth/register") ||
-      requestUrl.includes("/auth/refresh-token");
+      requestUrl.includes("/auth/refresh-token") ||
+      requestUrl.includes("/auth/otp-verify") ||
+      requestUrl.includes("/auth/resend-otp") ||
+      requestUrl.includes("/auth/forgot-password") ||
+      requestUrl.includes("/auth/verify-forgot-otp") ||
+      requestUrl.includes("/auth/reset-password") ||
+      requestUrl.includes("/auth/logout");
 
     if (status === 401 && !originalRequest?._retry && !isAuthRoute) {
       if (isRefreshing) {
@@ -108,6 +119,15 @@ apiClient.interceptors.response.use(
         return apiClient(originalRequest);
       } catch (refreshErr) {
         processQueue(refreshErr);
+
+        if (typeof window !== "undefined") {
+          const currentPath = window.location.pathname;
+          if (isProtectedPath(currentPath)) {
+            const target = `${currentPath}${window.location.search}`;
+            window.location.href = `/login?redirect=${encodeURIComponent(target)}`;
+          }
+        }
+
         return Promise.reject(
           new ApiError("Session expired. Please log in again.", 401)
         );

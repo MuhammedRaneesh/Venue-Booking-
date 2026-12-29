@@ -10,10 +10,16 @@ import {
   Building2,
   FileCheck,
   CalendarCheck,
+  Bell,
+  Home,
   LogOut,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 import { useCurrentUser, useLogoutMutation } from "@/features/auth/hooks/useAuth";
+import { useUnreadCount } from "@/features/notifications/hooks/useUnreadCount";
+import { useNotificationSocket } from "@/features/notifications/hooks/useNotificationSocket";
+import { AdminLogoutModal } from "./AdminLogoutModal";
 
 interface AdminSidebarProps {
   mobileOpen?: boolean;
@@ -54,6 +60,11 @@ export const ADMIN_NAV_ITEMS = [
     href: "/admin/bookings",
     icon: CalendarCheck,
   },
+  {
+    title: "Notifications",
+    href: "/admin/notifications",
+    icon: Bell,
+  },
 ];
 
 export function AdminSidebar({
@@ -75,6 +86,7 @@ export function AdminSidebar({
     setInternalHovered(false);
     onHoverChange?.(false);
   };
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const { data: authData } = useCurrentUser();
@@ -83,13 +95,20 @@ export function AdminSidebar({
   const user = authData?.user;
   const adminName = user?.fullName || "Admin";
   const adminEmail = user?.email || "admin@bookmyvenue.com";
+  const { data: unreadCount = 0 } = useUnreadCount(Boolean(user?._id));
+  useNotificationSocket(user?._id);
 
-  const handleLogout = async () => {
+  const handleConfirmLogout = async () => {
     try {
       await logoutMutation.mutateAsync();
+      toast.success("Signed out", {
+        description: "You have been signed out of the Admin Console.",
+      });
     } catch {
-      // Ignored: route push handles user exit regardless of network status
+      // Proceed to login even if the logout request fails
     } finally {
+      setIsLogoutOpen(false);
+      onCloseMobile?.();
       router.push("/login");
     }
   };
@@ -184,22 +203,47 @@ export function AdminSidebar({
               />
               <span
                 className={`truncate transition-all duration-200 whitespace-nowrap ${
-                  expanded ? "opacity-100 w-auto" : "opacity-0 w-0 overflow-hidden"
+                  expanded ? "opacity-100 w-auto flex-1" : "opacity-0 w-0 overflow-hidden"
                 }`}
               >
                 {item.title}
               </span>
+              {expanded && item.href === "/admin/notifications" && unreadCount > 0 && (
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#D6B77A] text-[#111111] text-[10px] font-bold leading-[18px] text-center tabular-nums">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
             </Link>
           );
         })}
       </div>
 
-      {/* Profile & Logout Footer */}
+      {/* Back to landing page + Profile & Sign out Footer */}
       <div
-        className={`border-t border-[#1a1a1a] bg-black transition-all duration-300 ${
-          expanded ? "p-3.5" : "py-3 px-0 flex justify-center"
+        className={`border-t border-[#1a1a1a] bg-black transition-all duration-300 space-y-2.5 ${
+          expanded ? "p-3.5" : "py-3 px-0 flex flex-col items-center"
         }`}
       >
+        <Link
+          href="/"
+          onClick={onCloseMobile}
+          title={!expanded ? "Back to site" : undefined}
+          className={`group flex items-center text-xs font-medium text-[#9A9386] hover:bg-[#141310] hover:text-[#D6B77A] transition-colors rounded-lg border border-[#1E1C18] ${
+            expanded
+              ? "gap-2.5 px-3 py-2 w-full"
+              : "justify-center h-9 w-9"
+          }`}
+        >
+          <Home className="h-4 w-4 shrink-0" />
+          <span
+            className={`truncate whitespace-nowrap transition-all duration-200 ${
+              expanded ? "opacity-100 w-auto" : "opacity-0 w-0 overflow-hidden"
+            }`}
+          >
+            Back to site
+          </span>
+        </Link>
+
         <div
           className={`flex items-center overflow-hidden ${
             expanded ? "justify-between gap-2 w-full" : "justify-center w-full"
@@ -216,10 +260,11 @@ export function AdminSidebar({
 
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={() => setIsLogoutOpen(true)}
             disabled={logoutMutation.isPending}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#242424] bg-[#0d0d0d] text-[#888888] hover:border-[#D16B6B]/40 hover:text-[#D16B6B] transition-colors disabled:opacity-50"
-            title="Log out"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#242424] bg-[#0d0d0d] text-[#888888] hover:border-[#D16B6B]/40 hover:text-[#D16B6B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D16B6B]/50 transition-colors disabled:opacity-50 cursor-pointer"
+            title="Sign out"
+            aria-label="Sign out of Admin Console"
           >
             <LogOut className="h-4 w-4" />
           </button>
@@ -256,6 +301,14 @@ export function AdminSidebar({
           </div>
         </div>
       )}
+
+      <AdminLogoutModal
+        isOpen={isLogoutOpen}
+        onClose={() => setIsLogoutOpen(false)}
+        onConfirm={handleConfirmLogout}
+        isLoading={logoutMutation.isPending}
+        userEmail={user?.email}
+      />
     </>
   );
 }

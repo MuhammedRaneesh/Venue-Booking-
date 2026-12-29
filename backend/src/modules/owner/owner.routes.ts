@@ -2,8 +2,6 @@ import express from "express"
 import {
     ownerOnboardingHandler,
     getOwnerProfileHandler,
-    getDashboardHandler,
-    getDashboardChartHandler,
     dashboardSummaryHandler,
     dashboardRevenueHandler,
     dashboardBreakdownHandler,
@@ -15,7 +13,6 @@ import { authorize, protect } from "../../middleware/authMiddleware.js"
 import { validateRequest } from "../../middleware/validateRequest.js"
 import {
     ownerApplicationSchema,
-    getDashboardChartSchema,
     dashboardSummaryQuerySchema,
     dashboardRevenueQuerySchema,
     dashboardBreakdownQuerySchema,
@@ -36,10 +33,11 @@ router.patch("/booking/status", protect, authorize(["venue_owner"]), validateReq
 router.get("/venues", protect, authorize(["venue_owner"]), validateRequest(getVenueSchema, "query"), getVenueHandler)
 
 // dashboard routes
-router.get("/dashboard/summary", protect, authorize(["venue_owner"]), getDashboardHandler)
-router.get("/dashboard/chart", protect, authorize(["venue_owner"]), validateRequest(getDashboardChartSchema, "query"), getDashboardChartHandler)
+router.get("/dashboard/summary", protect, authorize(["venue_owner"]), validateRequest(dashboardSummaryQuerySchema, "query"), dashboardSummaryHandler)
+router.get("/dashboard/revenue", protect, authorize(["venue_owner"]), validateRequest(dashboardRevenueQuerySchema, "query"), dashboardRevenueHandler)
+router.get("/dashboard/breakdown", protect, authorize(["venue_owner"]), validateRequest(dashboardBreakdownQuerySchema, "query"), dashboardBreakdownHandler)
 
-// dashboard v2 analytics
+// dashboard v2 aliases
 router.get("/dashboard/v2/summary", protect, authorize(["venue_owner"]), validateRequest(dashboardSummaryQuerySchema, "query"), dashboardSummaryHandler)
 router.get("/dashboard/v2/revenue", protect, authorize(["venue_owner"]), validateRequest(dashboardRevenueQuerySchema, "query"), dashboardRevenueHandler)
 router.get("/dashboard/v2/breakdown", protect, authorize(["venue_owner"]), validateRequest(dashboardBreakdownQuerySchema, "query"), dashboardBreakdownHandler)

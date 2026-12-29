@@ -1,126 +1,184 @@
+import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
+import { HowItWorksAudienceTabs } from "@/components/how-it-works/HowItWorksAudienceTabs";
+import { OwnerActionButton } from "@/components/how-it-works/OwnerActionButton";
+import { FaqSection } from "@/components/landing/FaqSection";
 import {
-  Search,
-  CheckCircle2,
-  ShieldCheck,
-  Calendar,
-  Clock,
-  Sparkles,
-  ArrowRight,
-} from "lucide-react";
+  BOOKING_RULES,
+  BOOKING_STATUSES,
+} from "@/lib/booking-constants";
+
+export const metadata: Metadata = {
+  title: "How It Works — Venuo",
+  description:
+    "Request a date. Pay after the owner says yes. Learn how booking requests, approvals, Razorpay payments, hourly and full-day formats, and cancellations work on Venuo.",
+};
 
 export default function HowItWorksPage() {
-  const steps = [
-    {
-      step: "01",
-      icon: Search,
-      title: "Discover & Compare",
-      description:
-        "Filter premier wedding halls, auditoriums, and banquet lawns by city, guest capacity, and amenities. View authentic photos, verified reviews, and all-inclusive transparent daily pricing.",
-    },
-    {
-      step: "02",
-      icon: Clock,
-      title: "Request Your Date",
-      description:
-        "Select your event date and slot. Venue owners receive your request immediately and usually respond within 2 hours with availability confirmation.",
-    },
-    {
-      step: "03",
-      icon: ShieldCheck,
-      title: "Secure Advance & Celebrate",
-      description:
-        "Lock in your booking with a secure advance deposit. Your funds are protected under Venuo's host verification policy until your event is successfully confirmed.",
-    },
-  ];
+  const { minHourlyHours, cancellationWindowDays } = BOOKING_RULES;
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-      {/* Hero Header */}
-      <div className="text-center max-w-2xl mx-auto mb-16 sm:mb-20">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-coral-100 text-coral-700 text-xs font-semibold mb-4">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Simple, Transparent &amp; Secure</span>
-        </span>
-        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-foreground tracking-tight">
-          How Venuo works
-        </h1>
-        <p className="mt-4 text-base text-muted-foreground leading-relaxed">
-          We take the stress out of booking wedding venues and celebration spaces across Kerala with verified hosts and protected payments.
-        </p>
-      </div>
+    <div className="w-full bg-background">
+      {/* 1 & 2. Left-aligned Intro + Audience Switch + Vertical Timeline */}
+      <HowItWorksAudienceTabs />
 
-      {/* 3 Step Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-16">
-        {steps.map((item) => {
-          const Icon = item.icon;
-          return (
-            <div
-              key={item.step}
-              className="bg-card border border-border rounded-3xl p-8 shadow-2xs hover:shadow-md transition-shadow relative flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-12 h-12 rounded-2xl bg-coral-50 border border-coral-100 flex items-center justify-center text-coral-600">
-                    <Icon className="w-6 h-6 stroke-[1.8]" />
-                  </div>
-                  <span className="font-serif text-3xl font-bold text-muted-foreground/40">
-                    {item.step}
-                  </span>
-                </div>
+      {/* 3. Booking Statuses (compact list using exact code status names) */}
+      <section
+        id="statuses"
+        aria-labelledby="statuses-heading"
+        className="w-full bg-background py-12 sm:py-16"
+      >
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2
+            id="statuses-heading"
+            className="font-serif text-[26px] sm:text-[30px] leading-[1.2] font-semibold tracking-[-0.02em] text-foreground"
+          >
+            Booking statuses
+          </h2>
+          <p className="mt-2 text-[14.5px] leading-[1.6] text-muted-foreground max-w-xl">
+            Every booking moves through these statuses in your account.
+          </p>
 
-                <h3 className="font-serif text-2xl font-bold text-foreground mb-3">
-                  {item.title}
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {item.description}
-                </p>
+          <dl className="mt-8 divide-y divide-border border-y border-border">
+            {BOOKING_STATUSES.map((status) => (
+              <div
+                key={status.name}
+                className="py-3.5 sm:py-4 grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-1.5 sm:gap-6 items-baseline"
+              >
+                <dt className="inline-flex items-center gap-2.5 text-[14px] font-semibold font-mono text-foreground">
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 rounded-full shrink-0 ${status.dotClass}`}
+                  />
+                  <span>{status.name}</span>
+                </dt>
+                <dd className="text-[14px] leading-[1.6] text-muted-foreground">
+                  {status.description}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* 4. Hourly or full day (two plain columns) */}
+      <section
+        id="formats"
+        aria-labelledby="formats-heading"
+        className="w-full bg-background border-t border-border py-12 sm:py-16"
+      >
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2
+            id="formats-heading"
+            className="font-serif text-[26px] sm:text-[30px] leading-[1.2] font-semibold tracking-[-0.02em] text-foreground"
+          >
+            Hourly or full day
+          </h2>
+
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-12">
+            <div className="border-t border-foreground/20 pt-5">
+              <h3 className="font-serif text-[20px] font-semibold text-foreground">
+                Hourly
+              </h3>
+              <p className="mt-2 text-[14.5px] leading-[1.65] text-muted-foreground max-w-[44ch]">
+                Choose start and end time within opening hours, minimum{" "}
+                {minHourlyHours} {minHourlyHours === 1 ? "hour" : "hours"}.
+              </p>
+            </div>
+
+            <div className="border-t border-foreground/20 pt-5">
+              <h3 className="font-serif text-[20px] font-semibold text-foreground">
+                Full day
+              </h3>
+              <p className="mt-2 text-[14.5px] leading-[1.65] text-muted-foreground max-w-[44ch]">
+                Book the whole date at the daily rate.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Cancelling a booking (date line ending at Event day, last 5 days shaded) */}
+      <section
+        id="cancellation"
+        aria-labelledby="cancellation-heading"
+        className="w-full bg-muted border-y border-border py-12 sm:py-16"
+      >
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2
+            id="cancellation-heading"
+            className="font-serif text-[26px] sm:text-[30px] leading-[1.2] font-semibold tracking-[-0.02em] text-foreground"
+          >
+            Cancelling a booking
+          </h2>
+          <p className="mt-2.5 text-[14.5px] sm:text-[15px] leading-[1.65] text-muted-foreground max-w-2xl">
+            Cancel online up to {cancellationWindowDays} days before your event,
+            with a reason. Online cancellation closes after that.
+          </p>
+
+          {/* Visual date line ending at Event day with last 5 days shaded */}
+          <div className="mt-8 rounded-xl border border-border bg-card p-5 sm:p-7">
+            <div className="grid grid-cols-12 h-11 overflow-hidden rounded-lg border border-border">
+              {/* Open cancellation window */}
+              <div className="col-span-7 sm:col-span-8 bg-background flex items-center px-3 sm:px-4 text-[12px] sm:text-[13px] font-medium text-foreground">
+                <span className="truncate">Online cancellation open</span>
               </div>
 
-              <div className="mt-8 pt-4 border-t border-border/60 flex items-center gap-2 text-xs font-medium text-coral-600">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Verified guarantee</span>
+              {/* Last 5 days shaded */}
+              <div className="col-span-5 sm:col-span-4 bg-coral-100 border-l-2 border-primary flex items-center justify-between px-3 sm:px-4 text-[12px] sm:text-[13px] font-semibold text-coral-800">
+                <span className="truncate">Last {cancellationWindowDays} days</span>
               </div>
             </div>
-          );
-        })}
-      </div>
 
-      {/* For Venue Owners Callout */}
-      <div className="bg-foreground text-background rounded-3xl p-8 sm:p-12 mb-12 flex flex-col md:flex-row items-center justify-between gap-8">
-        <div className="max-w-xl">
-          <span className="text-xs uppercase font-semibold text-coral-400 tracking-wider">
-            For Venue Owners
-          </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold mt-2 mb-3">
-            Own a wedding hall or banquet auditorium in Kerala?
-          </h2>
-          <p className="text-sm text-neutral-300 leading-relaxed">
-            List your space on Venuo to reach thousands of families planning weddings, receptions, and gatherings. Manage bookings with zero listing fees.
-          </p>
+            <div className="mt-3 grid grid-cols-12 items-center text-[12px] text-muted-foreground">
+              <span className="col-span-7 sm:col-span-8">Booking confirmed</span>
+              <div className="col-span-5 sm:col-span-4 flex items-center justify-between gap-2">
+                <span className="font-medium text-foreground">
+                  {cancellationWindowDays} days before
+                </span>
+                <span className="font-semibold text-foreground">Event day</span>
+              </div>
+            </div>
+
+            {/* TODO: Define refund policy (eligibility, platform fee refund rules, and Razorpay refund processing timeline) once implemented in backend/src/modules/booking/booking.service.ts. */}
+            <p className="mt-5 pt-4 border-t border-border/80 text-[13px] text-muted-foreground">
+              TODO: Refund terms are not yet defined in the backend. Confirm refund
+              eligibility and timelines before launch.
+            </p>
+          </div>
         </div>
+      </section>
 
-        <Link
-          href="/onboarding/application"
-          className="h-12 px-7 rounded-full bg-coral-500 hover:bg-coral-600 active:bg-coral-700 text-white font-medium text-sm flex items-center gap-2 shrink-0 shadow-lg transition-transform hover:-translate-y-0.5 active:translate-y-0"
-        >
-          <span>List your venue today</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
-      </div>
+      {/* 6. Existing FAQ accordion */}
+      <FaqSection />
 
-      {/* Bottom CTA */}
-      <div className="text-center pt-6">
-        <Link
-          href="/venues"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-coral-600 hover:text-coral-700 transition-colors"
-        >
-          <span>Explore venues across Kerala</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
-      </div>
+      {/* 7. Closing band (1 primary button, 48px high, 8px corners, no arrows) */}
+      <section
+        aria-labelledby="closing-heading"
+        className="w-full bg-muted border-t border-border py-12 sm:py-16"
+      >
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div>
+            <h2
+              id="closing-heading"
+              className="font-serif text-[26px] sm:text-[32px] leading-[1.2] font-semibold tracking-[-0.02em] text-foreground"
+            >
+              Ready to find your venue?
+            </h2>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            <Link
+              href="/venues"
+              className="inline-flex h-12 items-center justify-center rounded-lg bg-[#d93832] px-6 text-[14px] font-semibold tracking-[-0.01em] text-white shadow-[0_1px_2px_rgba(28,25,23,0.14),inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-[#c02d28] hover:shadow-[0_4px_12px_-3px_rgba(217,56,50,0.42),inset_0_1px_0_rgba(255,255,255,0.2)] active:bg-[#a62420] active:scale-[0.98] transition-all duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
+            >
+              Explore venues
+            </Link>
+            <OwnerActionButton variant="secondary" />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
-

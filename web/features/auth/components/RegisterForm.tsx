@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { User, Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, AlertCircle } from "lucide-react";
 import gsap from "gsap";
+import { toast } from "sonner";
 import { GoogleButton } from "./GoogleButton";
 import { useRegisterMutation } from "../hooks/useRegister";
 import { registerSchema, RegisterSchemaInput } from "../schemas/register.schema";
@@ -77,6 +78,9 @@ export function RegisterForm() {
         onSuccess: () => {
           setIsNavigating(true);
           const targetUrl = `/verify-otp?email=${encodeURIComponent(data.email)}`;
+          toast.success("Verification code sent!", {
+            description: `We've sent a 6-digit code to ${data.email}`,
+          });
 
           if (containerRef.current) {
             gsap.to(containerRef.current, {
@@ -91,7 +95,11 @@ export function RegisterForm() {
           router.push(targetUrl);
         },
         onError: (err) => {
-          setApiError(err.message || "Registration failed. Please try again.");
+          const msg = err.message || "Registration failed. Please try again.";
+          setApiError(msg);
+          toast.error("Registration failed", {
+            description: msg,
+          });
         },
       }
     );

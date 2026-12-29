@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  /* Surfaces (warm instead of cool gray) */
-  --background: #fffaf7;
-  --foreground: #2b2523;
+  /* Surfaces (Clean Marketplace: crisp white + neutral stone) */
+  --background: #ffffff;
+  --foreground: #1c1917;
   --card: #ffffff;
-  --card-foreground: #2b2523;
-  --muted: #f6efea;
-  --muted-foreground: #6b625d;
-  --border: #efe6e0;
-  --input: #e7dcd5;
-  --ring: #fa5a55;
+  --card-foreground: #1c1917;
+  --muted: #f7f7f6;
+  --muted-foreground: #66615d;
+  --border: #e6e4e1;
+  --input: #dedbd7;
+  --ring: #d93832;
 
-  /* Brand */
-  --primary: #d63631;            /* coral-600: buttons with white text */
+  /* Brand (Single disciplined red) */
+  --primary: #d93832;
   --primary-foreground: #ffffff;
 
-  /* Status (never use coral for these) */
+  /* Status */
   --success: #15803d;
   --success-soft: #dcfce7;
   --warning: #b45309;
@@ -24,16 +24,16 @@
   --destructive: #b91c1c;
   --destructive-soft: #fee2e2;
 
-  /* Brand coral scale */
-  --coral-50:  #fff5f5;
-  --coral-100: #ffe8e7;
-  --coral-200: #ffd5d3;
-  --coral-300: #fca8a4;
-  --coral-400: #f87a74;
-  --coral-500: #fa5a55;
-  --coral-600: #d63631;
-  --coral-700: #b32722;
-  --coral-800: #8f1d19;
+  /* Brand red scale */
+  --coral-50:  #fef5f4;
+  --coral-100: #fdebe9;
+  --coral-200: #f9d1ce;
+  --coral-300: #f2a49e;
+  --coral-400: #e76962;
+  --coral-500: #d93832;
+  --coral-600: #d93832;
+  --coral-700: #b92b26;
+  --coral-800: #93201c;
 
   /* Venuo Admin Pure Black Theme */
   --admin-bg: #000000;
@@ -75,15 +75,15 @@
   --color-destructive: var(--destructive);
   --color-destructive-soft: var(--destructive-soft);
 
-  --color-coral-50:  #fff5f5;
-  --color-coral-100: #ffe8e7;
-  --color-coral-200: #ffd5d3;
-  --color-coral-300: #fca8a4;
-  --color-coral-400: #f87a74;
-  --color-coral-500: #fa5a55;
-  --color-coral-600: #d63631;
-  --color-coral-700: #b32722;
-  --color-coral-800: #8f1d19;
+  --color-coral-50:  #fef5f4;
+  --color-coral-100: #fdebe9;
+  --color-coral-200: #f9d1ce;
+  --color-coral-300: #f2a49e;
+  --color-coral-400: #e76962;
+  --color-coral-500: #d93832;
+  --color-coral-600: #d93832;
+  --color-coral-700: #b92b26;
+  --color-coral-800: #93201c;
 
   --font-sans: var(--font-geist-sans), sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
@@ -107,8 +107,134 @@
   --color-admin-info: var(--admin-info);
 }
 
+html {
+  scroll-padding-top: 76px;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+/* ==========================================================================
+   Venuo Custom Sonner Toaster Theme (Brand Coral & Luxury Hospitality Colors)
+   ========================================================================== */
+[data-sonner-toaster] {
+  --font-family: var(--font-sans);
+  --border-radius: 1rem;
+
+  /* Default / Normal Toast */
+  --normal-bg: #ffffff;
+  --normal-border: #efe6e0;
+  --normal-text: #2b2523;
+
+  /* Success Toast (Warm Natural Forest & Mint) */
+  --success-bg: #f0fdf4;
+  --success-border: #bbf7d0;
+  --success-text: #14532d;
+
+  /* Error Toast (Signature Venuo Coral Scale: coral-50, coral-200, coral-800) */
+  --error-bg: #fff5f5;
+  --error-border: #ffd5d3;
+  --error-text: #8f1d19;
+
+  /* Warning Toast (Warm Amber) */
+  --warning-bg: #fffbeb;
+  --warning-border: #fef08a;
+  --warning-text: #78350f;
+
+  /* Info Toast (Warm Ivory & Charcoal) */
+  --info-bg: #fffaf7;
+  --info-border: #efe6e0;
+  --info-text: #2b2523;
+}
+
+/* Base Toast Container */
+[data-sonner-toast] {
+  font-family: var(--font-sans) !important;
+  border-radius: 1rem !important;
+  padding: 14px 16px !important;
+  box-shadow: 0 12px 30px -4px rgba(43, 37, 35, 0.08), 0 4px 12px -2px rgba(43, 37, 35, 0.04) !important;
+  border-width: 1px !important;
+  gap: 10px !important;
+}
+
+[data-sonner-toast] [data-title] {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  color: inherit !important;
+  letter-spacing: -0.01em !important;
+}
+
+[data-sonner-toast] [data-description] {
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+  margin-top: 2px !important;
+  opacity: 0.88 !important;
+  color: inherit !important;
+}
+
+/* Close button styled to warm borders */
+[data-sonner-toast] [data-close-button] {
+  background: #ffffff !important;
+  border: 1px solid #efe6e0 !important;
+  color: #6b625d !important;
+  border-radius: 8px !important;
+  transition: all 0.15s ease !important;
+}
+
+[data-sonner-toast] [data-close-button]:hover {
+  background: #f6efea !important;
+  color: #2b2523 !important;
+}
+
+/* Action button styled to brand coral */
+[data-sonner-toast] [data-button] {
+  background: #d63631 !important;
+  color: #ffffff !important;
+  border-radius: 9999px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 6px 14px !important;
+  transition: background 0.15s ease !important;
+}
+
+[data-sonner-toast] [data-button]:hover {
+  background: #b32722 !important;
+}
+
+/* Cancel button styled to warm muted neutral */
+[data-sonner-toast] [data-cancel] {
+  background: #f6efea !important;
+  color: #6b625d !important;
+  border-radius: 9999px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  padding: 6px 14px !important;
+  transition: background 0.15s ease !important;
+}
+
+[data-sonner-toast] [data-cancel]:hover {
+  background: #efe6e0 !important;
+  color: #2b2523 !important;
+}
+
+/* Type-specific Icon Tinting */
+[data-sonner-toast][data-type='success'] [data-icon] {
+  color: #15803d !important;
+}
+
+[data-sonner-toast][data-type='error'] [data-icon] {
+  color: #d63631 !important;
+}
+
+[data-sonner-toast][data-type='warning'] [data-icon] {
+  color: #b45309 !important;
+}
+
+[data-sonner-toast][data-type='info'] [data-icon] {
+  color: #fa5a55 !important;
+}
+

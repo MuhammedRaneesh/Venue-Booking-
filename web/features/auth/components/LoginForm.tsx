@@ -7,9 +7,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, AlertCircle } from "lucide-react";
 import gsap from "gsap";
+import { toast } from "sonner";
 import { GoogleButton } from "./GoogleButton";
 import { useLoginMutation } from "../hooks/useLogin";
 import { loginSchema, LoginSchemaInput } from "../schemas/login.schema";
+import { getRoleHome, isSafeRedirect } from "@/lib/routes";
 
 export function LoginForm() {
   const router = useRouter();
@@ -77,8 +79,11 @@ export function LoginForm() {
         password: data.password,
       },
       {
-        onSuccess: () => {
+        onSuccess: (response) => {
           setIsNavigating(true);
+          toast.success("Welcome back!", {
+            description: "Signed in successfully.",
+          });
 
           if (containerRef.current) {
             gsap.to(containerRef.current, {
@@ -90,10 +95,20 @@ export function LoginForm() {
             });
           }
 
-          router.push("/");
+          const redirectParam = searchParams.get("redirect");
+          const destination =
+            redirectParam && isSafeRedirect(redirectParam)
+              ? redirectParam
+              : getRoleHome(response?.user?.role);
+
+          router.push(destination);
         },
         onError: (err) => {
-          setApiError(err.message || "Invalid email or password. Please try again.");
+          const msg = err.message || "Invalid email or password. Please try again.";
+          setApiError(msg);
+          toast.error("Sign in failed", {
+            description: msg,
+          });
         },
       }
     );

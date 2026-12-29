@@ -1,6 +1,39 @@
 import type { NextConfig } from "next";
 
+const backendBaseUrl =
+  process.env.BACKEND_URL ||
+  (process.env.NEXT_PUBLIC_API_URL
+    ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/?$/, "")
+    : "http://localhost:7000");
+
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${backendBaseUrl}/api/:path*`,
+      },
+    ];
+  },
+  async redirects() {
+    return [
+      {
+        source: "/owner/dashboard",
+        destination: "/owner",
+        permanent: true,
+      },
+      {
+        source: "/admin/dashboard",
+        destination: "/admin",
+        permanent: true,
+      },
+      {
+        source: "/auth/google/success",
+        destination: "/google/success",
+        permanent: false,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

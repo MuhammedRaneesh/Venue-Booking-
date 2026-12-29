@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Lock, Eye, EyeOff, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import gsap from "gsap";
+import { toast } from "sonner";
 import { useResetPasswordMutation } from "../hooks/useLogin";
 import { resetPasswordSchema, ResetPasswordSchemaInput } from "../schemas/reset-password.schema";
 
@@ -79,12 +80,19 @@ export function ResetPasswordForm({ email }: ResetPasswordFormProps) {
       {
         onSuccess: () => {
           setIsSuccess(true);
+          toast.success("Password updated!", {
+            description: "You can now log in with your new password.",
+          });
           setTimeout(() => {
             router.push("/login");
           }, 2000);
         },
         onError: (err) => {
-          setApiError(err.message || "Failed to reset password. Please try again.");
+          const msg = err.message || "Failed to reset password. Please try again.";
+          setApiError(msg);
+          toast.error("Reset failed", {
+            description: msg,
+          });
         },
       }
     );

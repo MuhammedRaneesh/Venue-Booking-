@@ -1,14 +1,91 @@
 "use client";
 
 import { useEffect } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { io } from "socket.io-client";
 import { apiClient } from "@/lib/api";
 
+export interface NotificationRecord {
+  _id: string;
+  type: string;
+  title: string;
+  message: string;
+  data?: Record<string, unknown>;
+  isRead: boolean;
+  readAt?: string | null;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export const NOTIFICATION_KEYS = {
   all: ["notifications"] as const,
+  list: () => [...NOTIFICATION_KEYS.all, "list"] as const,
   unreadCount: () => [...NOTIFICATION_KEYS.all, "unread-count"] as const,
 };
+
+export function useNotificationsList(enabled: boolean = true) {
+  return useQuery<NotificationRecord[]>({
+    queryKey: NOTIFICATION_KEYS.list(),
+    queryFn: async () => {
+      const response = await apiClient.get<{
+        success: boolean;
+        data: NotificationRecord[];
+      }>("/notification");
+      return Array.isArray(response.data?.data) ? response.data.data : [];
+    },
+    enabled,
+    staleTime: 30 * 1000,
+    refetchOnWindowFocus: true,
+  });
+}
+
+export function useMarkNotificationRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (notificationId: string) => {
+      await apiClient.patch(`/notification/${notificationId}/read`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all });
+    },
+  });
+}
+
+export function useMarkAllNotificationsRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      await apiClient.patch("/notification/read-all");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all });
+    },
+  });
+}
+
+export function useDeleteNotification() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (notificationId: string) => {
+      await apiClient.delete(`/notification/${notificationId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all });
+    },
+  });
+}
+
+export function useClearAllNotifications() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      await apiClient.delete("/notification/clear-all");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all });
+    },
+  });
+}
 
 export function useUnreadCount(enabled: boolean = true) {
   return useQuery<number>({

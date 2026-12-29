@@ -81,6 +81,13 @@ export const authService = {
     return response.data;
   },
 
+  refreshToken: async (): Promise<{ success: boolean }> => {
+    const response = await apiClient.post<{ success: boolean }>(
+      "/auth/refresh-token"
+    );
+    return response.data;
+  },
+
   logout: async (): Promise<{ success: boolean; message: string }> => {
     const response = await apiClient.post<{ success: boolean; message: string }>(
       "/auth/logout"

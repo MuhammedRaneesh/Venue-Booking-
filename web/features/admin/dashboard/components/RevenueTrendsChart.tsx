@@ -20,7 +20,7 @@ export function RevenueTrendsChart({
 }: RevenueTrendsChartProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  // If monthlyStats is empty, create realistic mock fallback placeholder months so the chart always displays a polished timeline
+  // Zero-fill missing calendar months so the 6-month timeline stays contiguous
   const now = new Date();
   const processedData: {
     label: string;

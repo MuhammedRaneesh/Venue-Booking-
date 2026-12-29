@@ -1,13 +1,24 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
-import { Ticket, Search, Inbox, Plus } from "lucide-react";
-import { useOwnerDashboardSummary } from "@/features/owner/Dashbored/hooks/useOwnerDashboard";
+import React, { useState } from "react";
+import { Ticket, Search, Inbox } from "lucide-react";
+import { useOwnerBookings } from "@/features/owner/Dashbored/hooks/useOwnerDashboard";
+import { OwnerBookingItem } from "@/features/owner/Dashbored/types/dashboard.types";
 
 export default function OwnerBookingsPage() {
-  const { data: summary } = useOwnerDashboardSummary();
-  const bookings = summary?.recentBookings ?? [];
+  const { data: bookingsData, isLoading } = useOwnerBookings(20);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const bookings: OwnerBookingItem[] = bookingsData?.bookings ?? [];
+
+  const filteredBookings = bookings.filter((bkg) => {
+    const guest = bkg.userId?.fullName || bkg.userId?.userName || "";
+    const venue = bkg.venueId?.venueName || "";
+    return (
+      guest.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      venue.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  });
 
   return (
     <div className="space-y-6">
@@ -26,6 +37,8 @@ export default function OwnerBookingsPage() {
             <Search className="w-4 h-4 text-[#8C837A] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search bookings..."
               className="pl-9 pr-4 py-2 rounded-full border border-[#E0D8D0] bg-white text-sm focus:outline-hidden focus:border-coral-500 w-48 sm:w-64"
             />
@@ -35,24 +48,28 @@ export default function OwnerBookingsPage() {
 
       {/* Bookings List / Empty State */}
       <div className="rounded-3xl border border-[#EFECE8] bg-white overflow-hidden shadow-xs p-6">
-        {bookings.length > 0 ? (
+        {isLoading ? (
+          <div className="py-16 text-center text-[#9B958D] text-sm animate-pulse">
+            Loading bookings...
+          </div>
+        ) : filteredBookings.length > 0 ? (
           <div className="divide-y divide-[#F2ECE6]">
-            {bookings.map((bkg) => (
+            {filteredBookings.map((bkg) => (
               <div
                 key={bkg._id}
                 className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div>
                   <p className="font-semibold text-[#1E1B18]">
-                    {bkg.user?.fullName || "Guest"}
+                    {bkg.userId?.fullName || bkg.userId?.userName || "Guest"}
                   </p>
                   <p className="text-xs text-[#7A7169] mt-0.5">
-                    {bkg.venue?.venueName} · {bkg.eventDate || bkg.createdAt}
+                    {bkg.venueId?.venueName || "Venue"} · {bkg.eventDate || bkg.bookingDate || bkg.createdAt}
                   </p>
                 </div>
                 <div>
                   <span className="font-bold text-[#1E1B18]">
-                    ₹{bkg.totalAmount?.toLocaleString("en-IN")}
+                    ₹{(bkg.totalAmount ?? 0).toLocaleString("en-IN")}
                   </span>
                 </div>
               </div>
